@@ -110,8 +110,8 @@ w(d) = 1/(fabs(d) + 1);
 
 where:
 x: center position of current voxel
-p: 3D lidar point
-s: sensor origin 
+p: 3D lidar point position
+s: sensor origin position
 ```
 
 Voxels are locked before updating their values so if multiple lidar points would need to update the same voxel it is done sequentially
