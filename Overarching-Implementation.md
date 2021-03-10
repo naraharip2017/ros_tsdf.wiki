@@ -136,16 +136,26 @@ The visualization works in RVIZ in real time
 
 The following is a general workflow of how lidar data from an Airsim drone was used to generate a TSDF
 
-1. Preallocate Hash Table and Block Heap
+1. Preallocate Hash Table and Block Heap on GPU
 
 For each point cloud scan:
+
 2. Convert point cloud to pcl::PointCloud<pcl::PointXYZ>
+
 3. Retrieve lidar position and convert to world frame
+
 4. Retrieve voxel blocks traversed for each lidar point
+
 5. For each voxel block check if it exists or allocate a new block
+
 6. Retrieve voxels traversed for each lidar point
+
 7. For each voxel update its SDF and weight
+
 8. Retrieve voxels to be published
+
 9. Garbage Collect voxel blocks further than garbage collect distance
+
 10. Publish voxels
+
 11. Visualize if necessary
