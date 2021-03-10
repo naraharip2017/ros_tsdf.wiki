@@ -114,50 +114,38 @@ p: 3D lidar point
 s: sensor origin 
 ```
 
-
-Updating weight and depth. Kinect Fusion paper says constant weight can be used, but there are improved weighting schemes that have been developed where weight will trail off behind surfaces: http://www.roboticsproceedings.org/rss09/p35.pdf
-
-Input Depth Integration
-Allocate new voxel blocks and insert hash entries into hashtable. Only occupied voxels are allocated and empty space is not
-Sweep each allocated block to update the SDF, color, weight
-Garbage collection of voxel blocks which are too far away from isosurface and contain no weight
-Remove voxel entry from hashtable and freeing allocated memory
-Voxel blocks are only allocated around reconstructed surface geometry
-Voxel blocks can be retrieved from hash table using integer world coordinates (x,y,z) // lidar point -> voxel -> voxel block coordinates
-
-Surface Update
-
-Distances and weights updated using equations mentioned earlier. 
-A cuda block is allocated per lidar point with a thread for every voxel within truncation distance of the lidar point on the line between the lidar point and lidar sensor. 
 Voxels are locked before updating their values so if multiple lidar points would need to update the same voxel it is done sequentially
 
-Visualization/Publishing
-HashTable is accessed in parallel and every block is checked whether it is within a publishing distance. If it is, a cuda block is allocated per voxel block and a thread per voxel. Then all voxels that have a weight greater than 0 are published with their data and position. If visualization is set to true then a visualization marker is created per voxel that is to be published and can be seen in rviz.
+## Publishing TSDF
 
-Garbage Collection
-Remove all blocks further than a garbage collection distance away from lidar position. Blocks that are part of a linked list in the hash table are processed sequentially after removing all other blocks that can be removed in parallel
+After updating voxels all blocks that are within a user specified publishing distance are retrieved and their voxels are copied to the CPU to be published (for example on a ros topic)
 
-Streaming - Not implemented since there is sufficient memory on GPU but keeping notes here if necessary for future
-If needed can move memory between Host and Device. Depending on voxel resolution, can create a large initial map on GPU memory
-Intermediate buffers for moving data between GPU and CPU. 
-On host world is logically divided into chucks. Voxel block are appended to these chunks using a linked list. For each voxel block, voxel block descriptor(hash entry) is stored as well as voxel data 
-This can be further elaborated on if streaming is necessary.
-If memory becomes a major issue then this paper stores all voxel block on CPU and just hash table on GPU: https://www.researchgate.net/publication/338707435_Real-Time_3D_Reconstruction_of_Thin_Surface_Based_on_Laser_Line_Scanner
+## Garbage Collection
 
-Size of Hash Table: 34mb hash table: 2^21 entires each containing 12 bytes
-Bucket Size: 2
-1 Gb heap memory: 8^3 voxels per block (8 byte per voxel - 5 if not using color) corresponds to 2^18 voxel blocks
-The disparity between size of hash table and voxel blocks leads to very few collisions. Voxel Hashing paper says 700 on all of the table. Longest linked list is 3.
+After retrieving voxels to be published all blocks that are further than a user specified garbage collection distance away from the lidar position are moved. 
 
-General Steps
-Preallocate Hash Table and Block Heap
-Process Point Cloud. Convert to pcl::PointCloud<pcl::PointXYZ>
-Retrieve Lidar position and convert to world frame
-Process Point cloud
-Retrieve voxel blocks traversed for each lidar point
-For each voxel block check if it exists or allocate a new block
-Retrieve voxels traversed for each lidar point
-For each voxel update its SDF and weight
-Retrieve voxels to be published and if needed visualized
-Garbage Collect voxel blocks further than garbage collect distance
-Publish voxels and visualization
+* Blocks that are part of a linked list in the hash table are processed sequentially after removing all other blocks that can be removed in parallel
+
+## Visualization/Publishing
+
+For an example of visualizing the TSDF please see the fetchTSDF method in the debug node in this package: https://github.com/nightduck/AirSim
+
+The visualization works in RVIZ in real time
+
+## General Workflow
+
+The following is a general workflow of how lidar data from an Airsim drone was used to generate a TSDF
+
+1. Preallocate Hash Table and Block Heap
+
+For each point cloud scan:
+2. Convert point cloud to pcl::PointCloud<pcl::PointXYZ>
+3. Retrieve lidar position and convert to world frame
+4. Retrieve voxel blocks traversed for each lidar point
+5. For each voxel block check if it exists or allocate a new block
+6. Retrieve voxels traversed for each lidar point
+7. For each voxel update its SDF and weight
+8. Retrieve voxels to be published
+9. Garbage Collect voxel blocks further than garbage collect distance
+10. Publish voxels
+11. Visualize if necessary
