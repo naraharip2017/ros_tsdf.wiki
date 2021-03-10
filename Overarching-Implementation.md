@@ -1,6 +1,6 @@
 # Algorithm Details
 
-Algorithm is mainly based off information in these papers: 
+The TSDF algorithm is mainly based off information in these papers: 
 * [Voxel Hashing](https://graphics.stanford.edu/~niessner/papers/2013/4hashing/niessner2013hashing.pdf)
 * [Building Complex Models from Range Images](https://graphics.stanford.edu/papers/volrange/volrange.pdf)
 * [Voxblox](http://helenol.github.io/publications/iros_2017_voxblox.pdf)
