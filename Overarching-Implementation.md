@@ -64,7 +64,7 @@ n: table size
 
 **Hash Table Operations**
 
-_Insertion_: Iterate over hashed bucket and linked list entries. If find an element w/ the same world space coordinates return the reference Otherwise insert at first empty position in the bucket or linked list and insert. Update offset field of last linked list entry if adding to linked list.
+_Insertion_: Iterate over hashed bucket and linked list entries. If find an element w/ the same world space coordinates return the reference. Otherwise insert at first empty position in the bucket or linked list and insert. Update offset field of last linked list entry if adding to linked list.
 For linked list insert if we are looking for a free space in the next bucket then do not insert into the last element of the bucket. That is reserved for the head of the linked list of that bucket.
 
 * To avoid race condition issues buckets are locked atomically for writing when a suitable empty position is found. Eliminates duplicate entries and ensures linked list consistency. If a bucket is locked for writing, all other allocations for the same bucket are delayed till the next iteration.
