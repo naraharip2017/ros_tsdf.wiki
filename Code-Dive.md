@@ -66,11 +66,17 @@ This header file declares and defines a struct that is used to copy user defined
 
 ## publisher.hpp
 
-A custom publisher class is declared to publish the TSDF using msg types specified in the tsdf_package_msgs package.
+This header file declares a custom publisher class to publish the TSDF using msg types specified in the tsdf_package_msgs package.
 
 The class contains references to two host side arrays that are used to store data on voxels that are to be published during processing of a lidar scan. The data from GPU is copied to these two arrays. The publish method is then passed the number of voxels that are to be published during that scan and the data in each array up to this index is published on a ros topic.
 
 publisher.cpp defines the publisher class.
+
+## transformer.hpp
+
+This header file declares a transformer class that is used to convert between point cloud formats and to get the origin of the lidar frame in the same frame as the point cloud frame. 
+
+transformer.cpp definges the transformer class.
 
 
 
