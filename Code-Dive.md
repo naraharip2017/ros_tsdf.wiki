@@ -16,7 +16,25 @@ The TSDFContainer class provides an object with a hash table and block heap for 
 
 tsdf_container.cu simply provides definitions for the TSDFContainer class.
 
-## tsdf_handler.cu
+## tsdf_handler.cuh
+
+The file first defines two constants. 
+
+OCCUPIED_VOXELS_SIZE: The max amount of voxels expected to be published after any lidar frame is processed. This depends on the publishing distance, voxel size, and truncation distance. Eventually the size should be dynamically set based off these parameters, but to verify the value is high enough for the current settings check the print statement with "Occupied Voxels" which is set in the node example shown below.
+
+MAX_LINKED_LIST_BLOCKS: This constant is used to set the max amount of linked list blocks to remove sequentially during garbage collection. If there are more than 1000 linked list blocks to remove they will be removed after processing the next lidar scan assuming the block is still outside of the garbage collect distance. 
+
+The file then has several variables that are set based off user defined parameters. Eventually these should be defined in unified memory.
+
+Finally, the file declares the TSDFHandler class. Each method will be explored in more detail in the next section. The class has 3 member variables. 
+
+TSDFContainer * tsdf_container: object to hold the hash table and block heap for the tsdf
+
+Vector3f * occupied_voxels_d: device array to store position of voxels that are in publishing range to copy back to CPU and publish.
+
+* A separate array is needed to hold the position of voxels since the positions are not stored in the voxel data structure itself. The position is determined based off the voxel block position from its hash entry and the position of the voxel in the blocks voxel data structure
+
+Voxel * sdf_weight_voxel_vals_d: device array to store sdf and weight values of voxels that are in publishing range to copy back to CPU and publish
 
 
 ## Example Node Dive 
