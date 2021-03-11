@@ -132,7 +132,7 @@ For an example of visualizing the TSDF please see the fetchTSDF method in the de
 
 The visualization works in RVIZ in real time
 
-## General Workflow
+## General Workflow Example
 
 The following is a general workflow of how lidar data from an Airsim drone was used to generate a TSDF
 
