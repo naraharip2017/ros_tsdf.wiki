@@ -23,7 +23,7 @@ The whole voxel grid is stored as a set of voxel blocks each composed of voxels 
 
 ```
 struct VoxelBlock{
-    Voxel voxels[Num Voxels Per Block];
+    Voxel voxels[Num Voxels Per Block]; Need to explain how to get voxel position here
 }
 ```
 
