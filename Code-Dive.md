@@ -56,6 +56,18 @@ This function initializes the global variables declared above to the user define
 
 This file contains the bulk of the code for the project.
 
+## params.hpp
+
+**Params Struct**
+
+Note: make max weight do something
+
+This header file declares and defines a struct that is used to copy user defined parameters to the GPU. The struct takes the parameters voxel size, truncation distance, max weight, publish distance squared, and garbage collect distance squared and allocates and copies them to the GPU. This object is then used to define the variables specified in the TSDFHandler.cuh file. 
+
+## publisher.hpp
+
+
+
 
 
 ## Example Node Dive 
