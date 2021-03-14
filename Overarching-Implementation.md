@@ -23,7 +23,21 @@ The whole voxel grid is stored as a set of voxel blocks each composed of voxels 
 
 ```
 struct VoxelBlock{
-    Voxel voxels[Num Voxels Per Block]; Need to explain how to get voxel position here
+    Voxel voxels[Num Voxels Per Block];
+}
+```
+
+Given a voxel's coordinates and the bottom left coordinates of the voxel block it belongs to, the voxel's position in the voxel array can be obtained by the following:
+
+```
+/**
+* given diff between a voxel coordinate and the bottom left block of the block it is in return the position of the voxel in the blocks voxel array
+* @param diff voxel coordinates - bottom left position of its block
+* @return the position for that voxel in the voxels array for its block
+*/
+size_t getLocalVoxelIndex(Vector3f diff){
+  diff /= VOXEL_SIZE;
+  return floor(diff(0)) + (floor(diff(1)) * VOXELS_PER_SIDE) + (floor(diff(2)) * VOXELS_PER_SIDE * VOXELS_PER_SIDE);
 }
 ```
 
@@ -137,13 +151,14 @@ The visualization works in RVIZ in real time
 The following is a general workflow of how lidar data from an Airsim drone was used to generate a TSDF
 
 1. Preallocate Hash Table and Block Heap on GPU
-2. For each point cloud convert to pcl::PointCloud<pcl::PointXYZ>
-3. Retrieve lidar position and convert to world frame
-4. Retrieve voxel blocks traversed for each lidar point
-5. For each voxel block check if it exists or allocate a new block
-6. Retrieve voxels traversed for each lidar point
-7. For each voxel update its SDF and weight
-8. Retrieve voxels to be published
-9. Garbage Collect voxel blocks further than garbage collect distance
-10. Publish voxels
+2. Copy User Parameters to GPU
+3. For each point cloud convert to pcl::PointCloud<pcl::PointXYZ>
+4. Retrieve lidar position and convert to world frame
+5. Retrieve voxel blocks traversed for each lidar point
+6. For each voxel block check if it exists or allocate a new block
+7. Retrieve voxels traversed for each lidar point
+8. For each voxel update its SDF and weight
+9. Retrieve voxels to be published
+10. Garbage Collect voxel blocks further than garbage collect distance
+11. Publish voxels
 11. Visualize if necessary
