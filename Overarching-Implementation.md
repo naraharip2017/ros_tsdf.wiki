@@ -140,7 +140,7 @@ After retrieving voxels to be published all blocks that are further than a user 
 
 * Blocks that are part of a linked list in the hash table are processed sequentially after removing all other blocks that can be removed in parallel
 
-## Visualization/Publishing
+## Visualization
 
 For an example of visualizing the TSDF please see the fetchTSDF method in the debug node in this package: https://github.com/nightduck/AirSim
 
