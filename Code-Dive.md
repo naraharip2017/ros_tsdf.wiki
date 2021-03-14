@@ -112,7 +112,7 @@ This method removes voxel blocks that are further than a certain distance from t
 
 Blocks that are not part of linked list are removed first and then blocks a part of linked list are removed sequentially to avoid data race issues. 
 
-The garbageCollectDistantBlocksCuda method removes blocks that are not part of linked list and stores the positions of blocks that can be removed and are part of linked lists. At a max only up to the constant GARBAGE_LINKED_LIST_BLOCKS_MAX_SIZE amount of linked list blocks will be removed per frame, but if during the next lidar scan if there are additional blocks they will attempt to be removed then.  
+The garbageCollectDistantBlocksCuda method removes blocks that are not part of linked list and stores the positions of blocks that can be removed and are part of linked lists. At a max only up to the constant GARBAGE_LINKED_LIST_BLOCKS_MAX_SIZE amount of linked list blocks will be removed per frame, but if during the next lidar scan if there are additional blocks and they are still past garbage collection distance they will attempt to be removed then.  
 
 ## publisher.hpp
 
@@ -140,3 +140,5 @@ transformer.cpp definges the transformer class.
 [Launch File](https://github.com/nightduck/AirSim/blob/master/ros2/src/cinematography/launch/mapping_pipeline.launch.py)
 
 [Debug Visualization](https://github.com/nightduck/AirSim/blob/master/ros2/src/cinematography/src/debug_viz.cpp)
+
+## Future Work
