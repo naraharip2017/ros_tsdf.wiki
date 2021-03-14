@@ -50,19 +50,69 @@ Voxel * sdf_weight_voxel_vals_d: device array to store sdf and weight values of 
 
 **initGlobalVars**
 
-This function initializes the global variables declared above to the user defined parameters
+This function initializes the global variables declared above to the user defined parameters. There is thorough documentation throughout the file, but here will be explained the overall workflow and what methods are used for each.
 
 ## tsdf_handler.cu
 
-This file contains the bulk of the code for the project.
+This file contains the bulk of the code for the project including cuda functions for updating the TSDF and the definition of the TSDFHandler class.
 
-## params.hpp
+While there is thorough documentation in the code as to what each method does, here the workflow of how the code is used will be presented.
 
-**Params Struct**
+**gpuAssert/cdpAssert**
 
-Note: make max weight do something
+At the top of the file are these two methods, which are simply used for error checking using the cuda runtime API. The first is for use on the cpu and the second is for use on the GPU
 
-This header file declares and defines a struct that is used to copy user defined parameters to the GPU. The struct takes the parameters voxel size, truncation distance, max weight, publish distance squared, and garbage collect distance squared and allocates and copies them to the GPU. This object is then used to define the variables specified in the TSDFHandler.cuh file. 
+### Using the TSDFHandler Object 
+
+Wherever a ros2 node is created, a TSDFHandler object will be needed to utilize the ros_tsdf library. 
+
+**processPointCloudAndUpdateVoxels**
+
+Each lidar point cloud will be passed to the processPointCloudAndUpdateVoxels method, along with the lidar position in the same frame as the point cloud and additional data structures to store voxels to be published that will be copied to from the GPU after the point cloud has been integrated into the TSDF.
+
+The method will copy over data to the gpu and then call 3 additional TSDFHandler class functions.
+
+* allocateVoxelBlocksAndUpdateVoxels
+* retrievePublishableVoxels
+* garbageCollectDistantBlocks
+
+**allocateVoxelBlocksAndUpdateVoxels** 
+
+This method handles 3 tasks:
+1. Getting voxel blocks traversed on the lines between the lidar position and each lidar point (up to a truncation distance away from the lidar points)
+2. Allocating the voxel blocks in the tsdfHandler's hash table and block heap on gpu if not already allocated
+3. Getting the voxels travsersed on the lines between the lidar position and each lidar points (up to a truncation distance away form the lidar points) and updating them with the current lidar data being processed.
+
+There are 3 methods called from here that handle each of these tasks, which are respectively 
+* getVoxelBlocks
+* allocateVoxelBlocks
+* getVoxelsAndUpdate
+
+**allocateVoxelBlocks**
+
+The other 2 method are self-explanatory, but this method will be given some additional detail here.
+
+allocateVoxelBlocks calls allocateVoxelBlocksCuda to allocate voxel blocks on the gpu.
+
+For allocating blocks, either one lock is used on the bucket the block hashes to or multiple locks are needed if the block is being inserted into the linked list for its bucket: one lock for the bucket the block is being inserted to and a lock on the bucket the current end of linked list hash entry resides in. The locks are necessary to avoid data races with multiple blocks inserting and modifying hash entries in the same bucket.
+
+So, any block that can not retrieve the locks it needs will be ignored during that call of allocateVoxelBlocksCuda and will attempt to be allocated on another call. Threads can not simply wait around for locks since CUDA does not support accessing the same lock between any two threads in a block during a method call, so the cuda kernel is called multiple times to avoid this issue.
+
+There is a potential issue of an infinite loop if a large amount of blocks are inserted and there is no applicable space left for a block to be allocated. This scenario can happen as a result of the hash table being full, but also since the last hash entry position in a bucket is reserved for the head of its linked list, there is the possibility of there being space in the hash table for additional blocks, but no applicable space left for a block to insert. If this scenario becomes an issue, simply increase the size of the hash table.
+
+**retrievePublishableVoxels**
+
+This method calls retrievePublishableVoxelsCuda and copies voxels that are within publishing distance of the lidar position into publish_voxels_pos_h and publish_voxels_data_h. The amount of voxels to be published is copied into publish_voxels_size_h. 
+
+The reason publish_voxels_pos_h and publish_voxels_data_h are separate is since the voxel data type does not include the position of that voxel. The position is calculated using the position for the voxel block stored in its hash entry and the index of the voxel in the voxel blocks' voxels array. That position is then stored in it's own array and at the same index in an additional array is the voxel's sdf and weight values.
+
+**garbageCollectDistantBlocks**
+
+This method removes voxel blocks that are further than a certain distance from the lidar position from the gpu hash table and block heap.
+
+Blocks that are not part of linked list are removed first and then blocks a part of linked list are removed sequentially to avoid data race issues. 
+
+The garbageCollectDistantBlocksCuda method removes blocks that are not part of linked list and stores the positions of blocks that can be removed and are part of linked lists. At a max only up to the constant GARBAGE_LINKED_LIST_BLOCKS_MAX_SIZE amount of linked list blocks will be removed per frame, but if during the next lidar scan if there are additional blocks they will attempt to be removed then.  
 
 ## publisher.hpp
 
