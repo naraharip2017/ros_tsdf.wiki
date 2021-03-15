@@ -67,10 +67,10 @@ Vector3f getVoxelCoordinatesFromLocalVoxelIndex(int voxel_index, Vector3f * bott
 }
 ```
 
-For voxels inside a block
-* blocks next to each other differing in just x direction are next to each other in the voxel's array
-* blocks next to each other differing just y direction are VOXEL_SIZE away from each other in the voxel's array
-* blocks next to each other differing just z direction are VOXEL_SIZE * VOXEL_SIZE away from each other in the voxel's array
+For voxels inside the same block
+* blocks next to each other differing in just the x direction are next to each other in the voxel's array
+* blocks next to each other differing in just the y direction are VOXEL_SIZE away from each other in the voxel's array
+* blocks next to each other differing in just the z direction are VOXEL_SIZE * VOXEL_SIZE away from each other in the voxel's array
 
 ### Block Heap
 
