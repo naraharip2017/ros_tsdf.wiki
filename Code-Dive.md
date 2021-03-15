@@ -56,7 +56,7 @@ This function initializes the global variables declared above to the user define
 
 This file contains the bulk of the code for the project including cuda functions for updating the TSDF and the definition of the TSDFHandler class.
 
-While there is thorough documentation in the code as to what each method does, here the workflow of how the code is used will be presented.
+While there is thorough documentation in the code as to what each method does, here the workflow of how the code is used will be presented. The workflow will be explained through the CPU methods, which call CUDA methods. The CUDA methods should have good documentation to understand within the code.
 
 **gpuAssert/cdpAssert**
 
