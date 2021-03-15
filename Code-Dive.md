@@ -1,4 +1,4 @@
-# Detailed Code Dive
+# Code Dive
 
 The overarching implementation is specified [here](https://github.com/naraharip2017/ros_tsdf/wiki/Overarching-Implementation). Please read that document first.
 
