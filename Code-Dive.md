@@ -137,7 +137,33 @@ transformer.cpp definges the transformer class.
 
 [Node](https://github.com/nightduck/AirSim/blob/master/ros2/src/cinematography/src/mapping.cpp)
 
+The example node is written for ROS2 Dashing and utilizes the ros_tsdf library to generate a tsdf. 
+
+Parameters are declared to copy over to GPU
+*voxel_size
+*truncation_distance
+*max_weight
+*publish_distance_squared
+*garbage_collect_distance_squared
+*lidar_frame
+
+a subscriber is created for lidar scans and a publisher for the tsdf.
+
+Once a lidar scan is received the following workflow occurs:
+
+1. A Transformer object converts the lidar position into the same frame as the lidar data
+2. A TSDFHandler object handles integrating the lidar scans into a tsdf
+3. A Publisher object uses the tsdf publisher to output the tsdf
+
 [Launch File](https://github.com/nightduck/AirSim/blob/master/ros2/src/cinematography/launch/mapping_pipeline.launch.py)
+
+The example launch file details how to set the tsdf parameters in a launch file and the necessary remappings that need to be provided for correctly initializing the node.
+
+**Remappings**
+
+* lidar: topic for input lidar
+* tsdf: topic to output tsdf
+
 
 [Debug Visualization](https://github.com/nightduck/AirSim/blob/master/ros2/src/cinematography/src/debug_viz.cpp)
 
