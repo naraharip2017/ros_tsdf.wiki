@@ -41,6 +41,37 @@ size_t getLocalVoxelIndex(Vector3f diff){
 }
 ```
 
+Conversely moving from a voxel's local voxel index in a block to its coordinates in the world is given by the following:
+
+```
+/**
+* given a voxels index in its block's voxel array and the bottom left coordinates of the block calculate the voxel's coordinates
+* @param voxel_index the voxel's index in its block's voxel array
+* @param bottom_left_block_pos the bottom left coordinate of the voxel's block
+* @return the coordinates of the voxel
+*/
+__device__
+Vector3f getVoxelCoordinatesFromLocalVoxelIndex(int voxel_index, Vector3f * bottom_left_block_pos){
+  float z = voxel_index / (VOXELS_PER_SIDE * VOXELS_PER_SIDE);
+  voxel_index -= z*VOXELS_PER_SIDE*VOXELS_PER_SIDE;
+  float y = voxel_index / VOXELS_PER_SIDE;
+  voxel_index -= y*VOXELS_PER_SIDE;
+  float x = voxel_index;
+
+  Vector3f v;
+  v(0) = x * VOXEL_SIZE + HALF_VOXEL_SIZE + (* bottom_left_block_pos)(0);
+  v(1) = y * VOXEL_SIZE + HALF_VOXEL_SIZE + (* bottom_left_block_pos)(1);
+  v(2) = z * VOXEL_SIZE + HALF_VOXEL_SIZE + (* bottom_left_block_pos)(2);
+
+  return v;
+}
+```
+
+For voxels inside a block
+* blocks next to each other differing in just x direction are next to each other in the voxel's array
+* blocks next to each other differing just y direction are VOXEL_SIZE away from each other in the voxel's array
+* blocks next to each other differing just z direction are VOXEL_SIZE * VOXEL_SIZE away from each other in the voxel's array
+
 ### Block Heap
 
 The block heap is simply a contiguous section of memory on the gpu that is preallocated to store voxel blocks.
