@@ -177,4 +177,19 @@ There are two markers that are rendered. Green indicates >=0 sdf value for the v
 
 2. Using a gpu dynamic data structure like vector if Nvidia ever releases one or a third party library (stdgpu, boost, kokkos) then there are several hard coded arrays that could be replaced with this structure. As of now there are no error checks on these arrays, they are set relatively high. But this is an area for improvement as well to dynamically set the size of these arrays and could improve space complexity. 
 
+3. Dynamic parameters. 
+
+*Merging of points in same voxel - can set it up to merge past a certain distance or even could implement w/ all voxels.
+The idea is detailed in section 4b [here](http://helenol.github.io/publications/iros_2017_voxblox.pdf).
+
+**How to do it**
+
+*Decreasing truncation distance for points further than a certain distance
+
+**How to do it**
+
+*Incorporate direction of travel and reduce truncation distance/merge lidar points not in direction of travel
+
+**How to do it**
+
 
