@@ -167,4 +167,7 @@ The example launch file details how to set the tsdf parameters in a launch file 
 
 [Debug Visualization](https://github.com/nightduck/AirSim/blob/master/ros2/src/cinematography/src/debug_viz.cpp)
 
+The debug node provides code for creating a sample visualization of the tsdf produced by ros_tsdf in RVIZ. The file has a subscriber for the tsdf with callback fetchTSDF. Delta timing is implemented so the tsdf renders only every 5s. 
+
+There are two markers that are rendered. Green indicates >=0 sdf value for the voxel and red indicates <0 sdf.
 ## Future Work
