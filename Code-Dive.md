@@ -155,6 +155,10 @@ Once a lidar scan is received the following workflow occurs:
 2. A TSDFHandler object handles integrating the lidar scans into a tsdf
 3. A Publisher object uses the tsdf publisher to output the tsdf
 
+While easier to modify parameters through the launch file, for additional print statement info and running the node from cmd line use the following command: 
+
+
+
 [Launch File](https://github.com/nightduck/AirSim/blob/master/ros2/src/cinematography/launch/mapping_pipeline.launch.py)
 
 The example launch file details how to set the tsdf parameters in a launch file and the necessary remappings that need to be provided for correctly initializing the node.
@@ -170,6 +174,12 @@ The example launch file details how to set the tsdf parameters in a launch file 
 The debug node provides code for creating a sample visualization of the tsdf produced by ros_tsdf in RVIZ. The file has a subscriber for the tsdf with callback fetchTSDF. Delta timing is implemented so the tsdf renders only every 5s. 
 
 There are two markers that are rendered. Green indicates >=0 sdf value for the voxel and red indicates <0 sdf.
+
+Run the launch file using the following: 
+
+```
+ros2 launch cinematography mapping_pipeline.launch.py
+```
 
 ## Future Work
 
