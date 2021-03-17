@@ -118,6 +118,10 @@ _Retrieval_: Search through bucket and linked list for world point matching. Do 
 
 _Deletion_: Delete blocks not a part of linked list first then delete linked list blocks sequentially to avoid data races
 
+![](https://github.com/naraharip2017/ros_tsdf/blob/main/docs/images/Hash%20Table%20Operations.JPG)
+
+Source: Voxel Hashing
+
 ## Allocating Voxel Blocks from Lidar Data
 
 Data is integrated from lidar to voxel blocks through ray casting
@@ -138,6 +142,10 @@ scale = 1/voxel_size;
 ```
 
 Each traversed voxel block is then allocated if not already done in the hash table and block heap to store voxel data for that block. 
+
+![](https://github.com/naraharip2017/ros_tsdf/blob/main/docs/images/Voxel%20Hashing%20Data%20Structure.JPG)
+
+Source: Voxel Hashing
 
 ## Surface Update
 
