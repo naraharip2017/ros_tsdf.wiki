@@ -10,7 +10,7 @@ The TSDF algorithm is mainly based off information in these papers:
 
 ### Voxels and Voxel Blocks
 
-Each Voxel in a grid contains a TSDF & weight value
+Each Voxel in a grid contains a sdf & weight value
 
 ```
 struct Voxel{
@@ -19,7 +19,7 @@ struct Voxel{
 }
 ```
 
-The whole voxel grid is stored as a set of voxel blocks each composed of voxels and only allocated blocks(blocks with surface information) are stored. Managing the blocks is done through a hash table. The hash table and blocks are stored on the GPU.
+The whole voxel grid is stored as a set of voxel blocks each composed of voxels and only allocated blocks(blocks with data) are stored. Managing the blocks is done through a hash table. The hash table and blocks are stored on the GPU.
 
 ```
 struct VoxelBlock{
@@ -94,7 +94,7 @@ The table is broken up into buckets and is hashed based off the block's position
 struct HashEntry { //points to voxel block in the block heap
     float position[3]; //position of block in the world grid
     int offset; //used if a bucket overflows
-    int pointer;
+    int block_heap_pos; //position of voxel block in block heap
 }
 ```
 
@@ -149,7 +149,7 @@ Source: Voxel Hashing
 
 ## Surface Update
 
-Using a similar process as above for voxel blocks every voxel traversed is retrieved in parallel. The block that voxel belongs to is retrieved and then the voxel to update is retrieved from the hash table and block heap. 
+Using a similar process as above for voxel blocks every voxel traversed is retrieved in parallel. The position of the block that voxel belongs to is retrieved and then hashed to the hash table to find the block in the block heap and update the voxel. 
 
 The weight and distance are updated using the following equations:
 
@@ -171,7 +171,7 @@ Voxels are locked before updating their values so if multiple lidar points would
 
 ## Publishing TSDF
 
-After updating voxels all blocks that are within a user specified publishing distance are retrieved and their voxels are copied to the CPU to be published (for example on a ros topic)
+After updating voxels all blocks that are within a user specified publishing distance are retrieved and their voxels are copied to the CPU to be published.
 
 ## Garbage Collection
 
