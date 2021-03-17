@@ -2,7 +2,68 @@
 
 The overarching implementation is specified [here](https://github.com/naraharip2017/ros_tsdf/wiki/Overarching-Implementation). Please read that document first.
 
-This document will detail the implementation in the code going file by file. There will be details of how to use the package and what modifications need to be made with different parameter choices. Finally, there will be a section on future work as of 3/21/21.
+This document will supplement the comments in the package by describing the workflow that occurs when receiving a point cloud and how the overarching implementation actually occurs. There will be details of how to use the package and what modifications need to be made with different parameter choices. Finally, there will be a section on future work as of 3/21/21.
+
+First an example node utilizing the library will be presented and used to show the workflow for the ros_tsdf package.
+
+## Example Node Dive 
+
+[Example Node](https://github.com/nightduck/AirSim/blob/master/ros2/src/cinematography/src/mapping.cpp)
+
+The example node is written for ROS2 Dashing and utilizes the ros_tsdf library to generate a tsdf. 
+
+**Parameters**
+
+Parameters are declared to copy over to GPU
+
+* voxel_size
+* truncation_distance
+* max_weight
+* publish_distance_squared
+* garbage_collect_distance_squared
+* lidar_frame
+
+The node calls initGlobalVars to copy the parameters to the GPU and to initialize other global variables that will be discussed later.
+
+a subscriber is created for lidar scans and a publisher for the tsdf.
+
+For setting the parameters and the topics for the subscriber and publisher a [launch file](https://github.com/nightduck/AirSim/blob/master/ros2/src/cinematography/launch/mapping_pipeline.launch.py)
+can be utilized. 
+
+**Remappings**
+
+* lidar: topic for input lidar
+* tsdf: topic to output tsdf
+
+There are two remappings for the topic names used in the subscriber and publisher.
+
+While easier to modify parameters through the launch file, additional debug print information is provided if needed by running the node and passing parameters + remappings via the command line.
+
+Once a lidar scan is received the following workflow occurs:
+
+1. A Transformer object converts the lidar position into the same frame as the lidar data
+2. A TSDFHandler object handles integrating the lidar scans into a tsdf
+3. A Publisher object uses the tsdf publisher to output the tsdf
+
+## Transformer
+
+The transformer object is used to convert between point cloud formats and to get the origin of the lidar frame in the same frame as the point cloud frame. 
+
+The transformer object is declared in transformer.hpp and defined in transformer.cpp
+
+transformer.cpp definges the transformer class.
+
+[Debug Visualization](https://github.com/nightduck/AirSim/blob/master/ros2/src/cinematography/src/debug_viz.cpp)
+
+The debug node provides code for creating a sample visualization of the tsdf produced by ros_tsdf in RVIZ. The file has a subscriber for the tsdf with callback fetchTSDF. Delta timing is implemented so the tsdf renders only every 5s. 
+
+There are two markers that are rendered. Green indicates >=0 sdf value for the voxel and red indicates <0 sdf.
+
+Run the launch file using the following: 
+
+```
+ros2 launch cinematography mapping_pipeline.launch.py
+```
 
 ## tsdf_container.cuh
 
@@ -121,65 +182,6 @@ This header file declares a custom publisher class to publish the TSDF using msg
 The class contains references to two host side arrays that are used to store data on voxels that are to be published during processing of a lidar scan. The data from GPU is copied to these two arrays. The publish method is then passed the number of voxels that are to be published during that scan and the data in each array up to this index is published on a ros topic.
 
 publisher.cpp defines the publisher class.
-
-## transformer.hpp
-
-This header file declares a transformer class that is used to convert between point cloud formats and to get the origin of the lidar frame in the same frame as the point cloud frame. 
-
-transformer.cpp definges the transformer class.
-
-
-
-
-
-
-## Example Node Dive 
-
-[Node](https://github.com/nightduck/AirSim/blob/master/ros2/src/cinematography/src/mapping.cpp)
-
-The example node is written for ROS2 Dashing and utilizes the ros_tsdf library to generate a tsdf. 
-
-Parameters are declared to copy over to GPU
-*voxel_size
-*truncation_distance
-*max_weight
-*publish_distance_squared
-*garbage_collect_distance_squared
-*lidar_frame
-
-a subscriber is created for lidar scans and a publisher for the tsdf.
-
-Once a lidar scan is received the following workflow occurs:
-
-1. A Transformer object converts the lidar position into the same frame as the lidar data
-2. A TSDFHandler object handles integrating the lidar scans into a tsdf
-3. A Publisher object uses the tsdf publisher to output the tsdf
-
-While easier to modify parameters through the launch file, for additional print statement info and running the node from cmd line use the following command: 
-
-
-
-[Launch File](https://github.com/nightduck/AirSim/blob/master/ros2/src/cinematography/launch/mapping_pipeline.launch.py)
-
-The example launch file details how to set the tsdf parameters in a launch file and the necessary remappings that need to be provided for correctly initializing the node.
-
-**Remappings**
-
-* lidar: topic for input lidar
-* tsdf: topic to output tsdf
-
-
-[Debug Visualization](https://github.com/nightduck/AirSim/blob/master/ros2/src/cinematography/src/debug_viz.cpp)
-
-The debug node provides code for creating a sample visualization of the tsdf produced by ros_tsdf in RVIZ. The file has a subscriber for the tsdf with callback fetchTSDF. Delta timing is implemented so the tsdf renders only every 5s. 
-
-There are two markers that are rendered. Green indicates >=0 sdf value for the voxel and red indicates <0 sdf.
-
-Run the launch file using the following: 
-
-```
-ros2 launch cinematography mapping_pipeline.launch.py
-```
 
 ## Future Work
 
