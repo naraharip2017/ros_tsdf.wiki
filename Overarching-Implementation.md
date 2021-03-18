@@ -200,4 +200,4 @@ The following is a general workflow of how lidar data from an Airsim drone was u
 9. Retrieve voxels to be published
 10. Garbage Collect voxel blocks further than garbage collect distance
 11. Publish voxels
-11. Visualize if necessary
+11. Visualize if desired
