@@ -175,7 +175,7 @@ After updating voxels all blocks that are within a user specified publishing dis
 
 ## Garbage Collection
 
-After retrieving voxels to be published all blocks that are further than a user specified garbage collection distance away from the lidar position are moved. 
+After retrieving voxels to be published all blocks that are further than a user specified garbage collection distance away from the lidar position are removed. 
 
 * Blocks that are part of a linked list in the hash table are processed sequentially after removing all other blocks that can be removed in parallel
 
