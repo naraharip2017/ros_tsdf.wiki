@@ -168,7 +168,7 @@ The object along with structs for data structures are declared in tsdf_container
 
 The file first defines several constants. The comments there are self explanatory of the use of each constant.
 
-**Important:** In general, pay attention to num_heap_blocks value while changing voxel size, truncation distance, or garbage collect distance parameters or the voxels_per_side constant. If print statements are ouputted then an error print statement will be given if the block heap overflows. 
+**Important:** In general, pay attention to num_heap_blocks value while changing voxel size, truncation distance, or garbage collect distance parameters or the voxels_per_side constant. If print statements are outputted then an error print statement will be given if the block heap overflows. 
 
 **Structs** 
 
