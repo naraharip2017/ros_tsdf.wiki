@@ -199,27 +199,3 @@ publisher.cpp simply defines the publisher class.
 The debug node provides code for creating a sample visualization of the tsdf produced by ros_tsdf in RVIZ. The file has a subscriber for the tsdf with callback fetchTSDF. Delta timing is implemented so the tsdf renders only every 5s. 
 
 There are two markers that are rendered. Green indicates >=0 sdf value for the voxel and red indicates <0 sdf.
-
-
-## Future Work
-
-1. While low priority, mapping could be improved in areas with many thin structures by trying different weighting schemes. There is anout an additional weighting scheme commented out in the getWeightUpdate method which drops the weight of points inside an object. This can be important if there are a lot of thin structures in the environment. If it is ever decided to use this other weighting scheme and there is an improvement in certain environments, a weighting-scheme parameter can be introduced that would choose the weighting scheme at run time. 
-
-2. Using a gpu dynamic data structure like vector if Nvidia ever releases one or a third party library (stdgpu, boost, kokkos) then there are several hard coded arrays that could be replaced with this structure. As of now there are no error checks on these arrays, they are set relatively high. But this is an area for improvement as well to dynamically set the size of these arrays and could improve space complexity. 
-
-3. Dynamic parameters. 
-
-* Merging of points in same voxel - can set it up to merge past a certain distance or even could implement w/ all voxels.
-The idea is detailed in section 4b [here](http://helenol.github.io/publications/iros_2017_voxblox.pdf).
-
-**How to do it**
-
-* Decreasing truncation distance for points further than a certain distance
-
-**How to do it**
-
-* Incorporate direction of travel and reduce truncation distance/merge lidar points not in direction of travel
-
-**How to do it**
-
-
