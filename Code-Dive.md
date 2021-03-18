@@ -96,8 +96,8 @@ As there is thorough documentation on what each method does within the code, mai
 Within the ros2 node, the TSDFHandler object calls its processPointCloudAndUpdateVoxels method on every lidar scan.
 
 ```
-    void processPointCloudAndUpdateVoxels(pcl::PointCloud<pcl::PointXYZ>::Ptr point_cloud, Vector3f * lidar_position_h, 
-    Vector3f * publish_voxels_pos_h, int * publish_voxels_size_h, Voxel * publish_voxels_data_h);
+void processPointCloudAndUpdateVoxels(pcl::PointCloud<pcl::PointXYZ>::Ptr point_cloud, Vector3f * lidar_position_h, 
+Vector3f * publish_voxels_pos_h, int * publish_voxels_size_h, Voxel * publish_voxels_data_h);
 ```
 
 Each lidar point cloud will be passed to this method, along with the lidar position in the same frame as the point cloud and additional data structures to store voxels to be published that will be copied to from the GPU after the point cloud has been integrated into the TSDF.
@@ -109,8 +109,8 @@ The method will copy over data to the gpu and then call 3 additional TSDFHandler
 * garbageCollectDistantBlocks
 
 ```
-    void allocateVoxelBlocksAndUpdateVoxels(pcl::PointXYZ * lidar_points_d, Vector3f * lidar_position_d, int * lidar_points_size_d, 
-    int point_cloud_size_h, HashTable * hash_table_d, BlockHeap * block_heap_d);
+void allocateVoxelBlocksAndUpdateVoxels(pcl::PointXYZ * lidar_points_d, Vector3f * lidar_position_d, int * lidar_points_size_d, 
+int point_cloud_size_h, HashTable * hash_table_d, BlockHeap * block_heap_d);
 ```
 
 This method handles 3 tasks:
@@ -124,7 +124,7 @@ There are 3 methods called from here that handle each of these tasks, which are 
 * getVoxelsAndUpdate
 
 ```
-    void allocateVoxelBlocks(Vector3f * lidar_points_d, int * point_cloud_voxel_blocks_size_d, HashTable * hash_table_d, BlockHeap * block_heap_d);
+void allocateVoxelBlocks(Vector3f * lidar_points_d, int * point_cloud_voxel_blocks_size_d, HashTable * hash_table_d, BlockHeap * block_heap_d);
 ```
 
 The other 2 method are straightforward, but this method will be given some additional detail here.
@@ -138,8 +138,8 @@ So, any block that can not retrieve the locks it needs will be ignored during th
 There is a potential issue of an infinite loop if a large amount of blocks are inserted and there is no applicable space left for a block to be allocated. This scenario can happen as a result of the hash table being full, but also since the last hash entry position in a bucket is reserved for the head of its linked list, there is the possibility of there being space in the hash table for additional blocks, but no applicable space left for a block to insert. If this scenario becomes an issue, simply increase the size of the hash table.
 
 ```
-    void retrievePublishableVoxels(Vector3f * lidar_position_d, Vector3f * publish_voxels_pos_h, int * publish_voxels_size_h, Voxel * 
-    publish_voxels_data_h, HashTable * hash_table_d, BlockHeap * block_heap_d);
+void retrievePublishableVoxels(Vector3f * lidar_position_d, Vector3f * publish_voxels_pos_h, int * publish_voxels_size_h, Voxel * 
+publish_voxels_data_h, HashTable * hash_table_d, BlockHeap * block_heap_d);
 ```
 
 This method calls retrievePublishableVoxelsCuda and copies voxels that are within publishing distance of the lidar position into publish_voxels_pos_h and publish_voxels_data_h. The amount of voxels to be published is copied into publish_voxels_size_h. 
@@ -147,7 +147,7 @@ This method calls retrievePublishableVoxelsCuda and copies voxels that are withi
 The reason publish_voxels_pos_h and publish_voxels_data_h are separate is since the voxel data type does not include the position of that voxel. The position is calculated using the position for the voxel block stored in its hash entry and the index of the voxel in the voxel blocks' voxels array. That position is then stored in it's own array and at the same index in an additional array is the voxel's sdf and weight values.
 
 ```
-    void garbageCollectDistantBlocks(Vector3f * lidar_position_d, HashTable * hash_table_d, BlockHeap * block_heap_d);
+void garbageCollectDistantBlocks(Vector3f * lidar_position_d, HashTable * hash_table_d, BlockHeap * block_heap_d);
 ```
 
 This method removes voxel blocks that are further than a certain distance from the lidar position from the gpu hash table and block heap.
