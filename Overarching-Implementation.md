@@ -147,7 +147,7 @@ Each traversed voxel block is then allocated if not already done in the hash tab
 
 Source: Voxel Hashing
 
-## Surface Update
+## Voxel Data Update
 
 Using a similar process as above for voxel blocks every voxel traversed is retrieved in parallel. The position of the block that voxel belongs to is retrieved and then hashed to the hash table to find the block in the block heap and update the voxel. 
 
