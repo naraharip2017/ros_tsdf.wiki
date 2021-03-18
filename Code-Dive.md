@@ -127,7 +127,7 @@ There are 3 methods called from here that handle each of these tasks, which are 
     void allocateVoxelBlocks(Vector3f * lidar_points_d, int * point_cloud_voxel_blocks_size_d, HashTable * hash_table_d, BlockHeap * block_heap_d);
 ```
 
-The other 2 method are self-explanatory, but this method will be given some additional detail here.
+The other 2 method are straightforward, but this method will be given some additional detail here.
 
 allocateVoxelBlocks calls allocateVoxelBlocksCuda to allocate voxel blocks on the gpu.
 
