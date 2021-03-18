@@ -135,10 +135,10 @@ For each lidar point in a scan (in parallel):
 The center of each voxel block is calculated using the following function:
 
 ```
-Voxel Center(x,y,z) = (floorFun(x) + voxel_size / 2, floorFun(y) + voxel_size / 2, floorFun(z) + voxel_size / 2)
+Voxel Block Center(x,y,z) = (floorFun(x) + voxel_block_size / 2, floorFun(y) + voxel_block_size / 2, floorFun(z) + voxel_block_size / 2)
 where:
 floorFun(x) = Math.floor(x*scale) / scale;
-scale = 1/voxel_size;
+scale = 1/voxel_block_size;
 ```
 
 Each traversed voxel block is then allocated if not already done in the hash table and block heap to store voxel data for that block. 
