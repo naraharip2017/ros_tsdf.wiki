@@ -192,6 +192,8 @@ The class contains references to two host side arrays that are used to store dat
 
 publisher.cpp simply defines the publisher class.
 
+## Visualization
+
 [Debug Visualization](https://github.com/nightduck/AirSim/blob/master/ros2/src/cinematography/src/debug_viz.cpp)
 
 The debug node provides code for creating a sample visualization of the tsdf produced by ros_tsdf in RVIZ. The file has a subscriber for the tsdf with callback fetchTSDF. Delta timing is implemented so the tsdf renders only every 5s. 
