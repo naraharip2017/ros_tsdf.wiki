@@ -192,7 +192,7 @@ The following is a general workflow of how lidar data from an Airsim drone was u
 1. Preallocate Hash Table and Block Heap on GPU
 2. Copy User Parameters to GPU
 3. For each point cloud convert to pcl::PointCloud<pcl::PointXYZ>
-4. Retrieve lidar position and convert to world frame
+4. Retrieve lidar position and convert to point cloud frame
 5. Retrieve voxel blocks traversed for each lidar point
 6. For each voxel block check if it exists or allocate a new block
 7. Retrieve voxels traversed for each lidar point
