@@ -55,6 +55,8 @@ Once a lidar scan is received the following workflow occurs:
 
 The transformer object is used to convert between point cloud formats and to get the origin of the lidar frame in the same frame as the point cloud frame. 
 
+The TSDF therefore is published in the same frame as the point cloud as well.
+
 The transformer object is declared in transformer.hpp and defined in transformer.cpp
 
 ## TSDFHandler
